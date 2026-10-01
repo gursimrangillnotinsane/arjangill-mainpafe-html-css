@@ -1,0 +1,26 @@
+{
+  "name": "Arjan Gill Sounds and Light",
+  "short_name": "Arjan Gill",
+  "description": "Live sound, DJ equipment and installation in Khamanon, Punjab. Trusted since 1960.",
+  "start_url": "/pa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "lang": "pa",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

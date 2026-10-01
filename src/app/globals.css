@@ -1,0 +1,705 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design language: quiet, product-page style. White and soft-grey bands,
+ * near-black ink, one typeface at large sizes with tight tracking, and red as
+ * a sparing accent. Near-black "stage" bands (`.theme-dark`) are used for the
+ * hero, artists and footer. The admin CMS stays light via `.theme-light`.
+ */
+@theme {
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-gurmukhi: var(--font-noto-gurmukhi), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-devanagari: var(--font-noto-devanagari), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Light surfaces */
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-surface-strong: #e8e8ed;
+  --color-card: #ffffff;
+  --color-line: #e0e0e5;
+
+  /* Ink scale (light) */
+  --color-ink-950: #ffffff;
+  --color-ink-900: #fafafa;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #f5f5f7;
+  --color-ink-700: #ececf0;
+  --color-ink-600: #e0e0e5;
+
+  /* Foreground */
+  --color-fg: #1d1d1f;
+  --color-subtle: #6e6e73;
+
+  /* Accent = red */
+  --color-brand-50: #fff1f1;
+  --color-brand-100: #ffe1e1;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #f87171;
+  --color-brand-400: #ef4444;
+  --color-brand-500: #e11d2a;
+  --color-brand-600: #c8102e;
+  --color-brand-700: #a50d25;
+  --color-brand-800: #7f1d1d;
+  --color-brand-900: #671616;
+
+  --color-neon-400: #f87171;
+  --color-neon-500: #ef4444;
+  --color-neon-600: #dc2626;
+
+  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-eq: eq 1.1s ease-in-out infinite;
+  --animate-glow: glow 4s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+}
+
+/*
+ * shadcn/ui tokens (used by the admin CMS). `card` is intentionally not
+ * remapped so the site's own --color-card keeps working.
+ */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  /* Tailwind v4 defaults borders to currentColor; use the soft line colour. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Gurmukhi and Devanagari need more line spacing than Latin script. */
+  .font-gurmukhi,
+  .font-devanagari {
+    line-height: 1.85;
+  }
+
+  .font-gurmukhi p,
+  .font-devanagari p {
+    line-height: 1.85;
+  }
+
+  .font-display {
+    letter-spacing: -0.035em;
+  }
+
+  .font-gurmukhi .font-display,
+  .font-devanagari .font-display,
+  .font-gurmukhi.font-display,
+  .font-devanagari.font-display {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-500);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+  }
+}
+
+/* Near-black "stage" bands. */
+.theme-dark {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #161617;
+  --color-surface-strong: #1d1d1f;
+  --color-card: #161617;
+  --color-line: #2c2c2e;
+  --color-fg: #f5f5f7;
+  --color-subtle: #a1a1a6;
+  --color-brand-50: #2a1013;
+  --color-brand-100: #3d151a;
+  --color-brand-200: #5b1d24;
+  --color-brand-300: #7f1d1d;
+  --color-brand-400: #ff6961;
+  --color-brand-500: #ff453a;
+  --color-brand-600: #ff453a;
+  --color-brand-700: #e11d2a;
+  --color-brand-800: #c8102e;
+  --color-brand-900: #a50d25;
+  --border: #2c2c2e;
+  color: var(--color-fg);
+}
+
+/* Bold red band: one per page, used for the proof numbers. */
+.theme-red {
+  color-scheme: dark;
+  --color-bg: #b10f24;
+  --color-surface: rgb(255 255 255 / 0.1);
+  --color-surface-strong: rgb(255 255 255 / 0.16);
+  --color-card: rgb(255 255 255 / 0.1);
+  --color-line: rgb(255 255 255 / 0.2);
+  --color-fg: #ffffff;
+  --color-subtle: rgb(255 255 255 / 0.8);
+  --color-brand-50: rgb(255 255 255 / 0.14);
+  --color-brand-600: #ffffff;
+  --border: rgb(255 255 255 / 0.2);
+  color: var(--color-fg);
+  background-color: #b10f24;
+  background-image:
+    radial-gradient(60% 80% at 15% 0%, rgb(255 90 90 / 0.45) 0%, transparent 60%),
+    radial-gradient(50% 70% at 100% 100%, rgb(60 0 10 / 0.55) 0%, transparent 65%),
+    linear-gradient(135deg, #d4142e 0%, #a50d25 55%, #7a0a1c 100%);
+}
+
+/* Admin: brand red for primary actions and focus rings. */
+:root:has(.admin-theme) {
+  --primary: oklch(0.52 0.21 25);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.62 0.19 25);
+}
+
+/* The admin CMS stays on the light base explicitly. */
+.theme-light {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-surface-strong: #e8e8ed;
+  --color-card: #ffffff;
+  --color-line: #e0e0e5;
+  --color-fg: #1d1d1f;
+  --color-subtle: #6e6e73;
+  --color-brand-50: #fff1f1;
+  --color-brand-100: #ffe1e1;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #f87171;
+  --color-brand-400: #ef4444;
+  --color-brand-500: #e11d2a;
+  --color-brand-600: #c8102e;
+  --color-brand-700: #a50d25;
+  --color-brand-800: #7f1d1d;
+  --color-brand-900: #671616;
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 76rem;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .container-x {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Section rhythm: generous, consistent vertical spacing. */
+  .section {
+    padding-block: 5rem;
+  }
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: 7.5rem;
+    }
+  }
+
+  /* Headline gradient, used sparingly on dark bands. */
+  .text-gradient {
+    background-image: linear-gradient(95deg, #1d1d1f 0%, #c8102e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .theme-dark .text-gradient {
+    background-image: linear-gradient(180deg, #ffffff 42%, #ff5a4f 64%, #e11d2a 100%);
+  }
+
+  .glass {
+    background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  /* Tile: borderless rounded surface, a notch off the background. */
+  .card {
+    position: relative;
+    border-radius: 1.75rem;
+    background: var(--color-surface);
+    transition:
+      transform 0.5s var(--ease-apple),
+      box-shadow 0.5s var(--ease-apple);
+  }
+
+  /* On grey bands, tiles flip to white. */
+  .bg-grey .card,
+  .bg-phulkari .card,
+  .bg-soundwave .card,
+  .bg-dots .card {
+    background: var(--color-card);
+  }
+
+  .theme-dark .card {
+    background: var(--color-card);
+  }
+
+  .card-hover:hover {
+    transform: scale(1.015);
+    box-shadow:
+      0 0 0 1.5px rgb(225 29 42 / 0.55),
+      0 24px 48px -26px rgb(200 16 46 / 0.45);
+  }
+
+  .theme-dark .card-hover:hover {
+    box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.9);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    min-height: 3rem;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.25s var(--ease-apple),
+      color 0.25s var(--ease-apple),
+      border-color 0.25s var(--ease-apple),
+      transform 0.25s var(--ease-apple);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background-color: var(--color-brand-600);
+    color: #ffffff;
+  }
+  .btn-primary:hover {
+    background-color: var(--color-brand-700);
+  }
+  .theme-dark .btn-primary {
+    background-color: #e11d2a;
+  }
+  .theme-dark .btn-primary:hover {
+    background-color: #c8102e;
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--color-fg);
+    color: var(--color-fg);
+    background-color: transparent;
+  }
+  .btn-ghost:hover {
+    background-color: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  /* Apple-style inline link: "Learn more ›" */
+  .link-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-brand-600);
+    font-weight: 500;
+  }
+  .link-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .theme-dark .link-more {
+    color: #ff6961;
+  }
+
+  /* Solid red square holding a feature icon. */
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    color: #ffffff;
+    background: linear-gradient(145deg, #ef4444 0%, #c8102e 60%, #a50d25 100%);
+    box-shadow: 0 10px 24px -12px rgb(200 16 46 / 0.7);
+  }
+
+  /* Scrolling ribbon of event types and cities. */
+  .marquee-mask {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  /* Phulkari embroidery motif, drawn in white for red and dark bands. */
+  .phulkari-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.3'%3E%3Cpath d='M36 6 66 36 36 66 6 36Z'/%3E%3Cpath d='M36 20 52 36 36 52 20 36Z'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M36 31 41 36 36 41 31 36Z'/%3E%3Ccircle cx='36' cy='6' r='2'/%3E%3Ccircle cx='66' cy='36' r='2'/%3E%3Ccircle cx='36' cy='66' r='2'/%3E%3Ccircle cx='6' cy='36' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 72px 72px;
+    mask-image: radial-gradient(80% 90% at 85% 50%, #000 0%, transparent 75%);
+  }
+
+  /* Thin red rule used at the top of the footer and the hero. */
+  .red-rule {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #e11d2a 20%, #ff453a 50%, #e11d2a 80%, transparent);
+  }
+
+  .eyebrow {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-brand-600);
+    letter-spacing: -0.005em;
+  }
+  .theme-dark .eyebrow {
+    color: #ff6961;
+  }
+
+  /*
+   * Scroll reveal. Content is always visible; browsers that support
+   * scroll-driven animations fade it in as it enters the viewport, with no
+   * JavaScript. Nothing is ever hidden from crawlers or slow connections.
+   */
+  .reveal {
+    --reveal-start: 0%;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal-in linear both;
+        animation-timeline: view();
+        animation-range: entry var(--reveal-start) entry 60%;
+      }
+    }
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(0 0 0 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* A soft stage-light bloom for dark bands. */
+  .section-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .section-glow::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 15% auto 15%;
+    height: 55%;
+    background: radial-gradient(50% 60% at 50% 0%, rgb(225 29 42 / 0.22) 0%, transparent 72%);
+    pointer-events: none;
+  }
+
+  /*
+   * Section backgrounds. The older decorative patterns now resolve to the two
+   * calm tones so existing markup keeps working.
+   */
+  /*
+   * Light bands. Sections alternate white and grey; the grey band carries
+   * soft red stage-light glows so it never reads as flat, and the rose band
+   * is a warm red tint for enquiry sections.
+   */
+  .band-white {
+    background-color: #ffffff;
+  }
+
+  .band-grey,
+  .bg-phulkari,
+  .bg-soundwave,
+  .bg-grey {
+    position: relative;
+    isolation: isolate;
+    background-color: #f5f5f7;
+    background-image:
+      radial-gradient(40% 55% at 100% 0%, rgb(225 29 42 / 0.09) 0%, transparent 70%),
+      radial-gradient(35% 50% at 0% 100%, rgb(225 29 42 / 0.07) 0%, transparent 70%);
+  }
+
+  .band-rose {
+    position: relative;
+    isolation: isolate;
+    background-color: #fff5f5;
+    background-image:
+      radial-gradient(50% 60% at 50% 0%, rgb(225 29 42 / 0.14) 0%, transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e11d2a' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M36 6 66 36 36 66 6 36Z'/%3E%3Cpath d='M36 20 52 36 36 52 20 36Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 72px 72px;
+  }
+
+  .band-grey .card,
+  .band-rose .card {
+    background: #ffffff;
+  }
+
+  .bg-dots {
+    background-color: var(--color-bg);
+  }
+
+  /* Short red bar under section titles. */
+  .title-accent {
+    display: block;
+    width: 3.5rem;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e11d2a, #ff6961);
+  }
+
+  .wave-rule {
+    display: none;
+  }
+
+  /* Hero: photo over deep black with a red stage wash. */
+  .hero-backdrop {
+    background-color: #000;
+    background-image:
+      linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 1) 100%),
+      var(--hero-image, none),
+      radial-gradient(65% 55% at 50% 0%, rgb(225 29 42 / 0.7) 0%, transparent 70%),
+      radial-gradient(40% 40% at 90% 90%, rgb(225 29 42 / 0.3) 0%, transparent 70%),
+      radial-gradient(35% 35% at 5% 75%, rgb(225 29 42 / 0.2) 0%, transparent 70%);
+    background-size: cover, cover, cover, cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .product-specs table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .product-specs td,
+  .product-specs th {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+  }
+
+  .product-specs tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .product-specs tr:nth-child(even) {
+    background-color: var(--color-surface);
+  }
+
+  .product-specs th {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .prose-article {
+    color: var(--color-subtle);
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+  .prose-article h1,
+  .prose-article h2,
+  .prose-article h3,
+  .prose-article h4 {
+    color: var(--color-fg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 2.4rem 0 0.75rem;
+  }
+  .prose-article h1 {
+    font-size: 1.9rem;
+  }
+  .prose-article h2 {
+    font-size: 1.55rem;
+  }
+  .prose-article h3 {
+    font-size: 1.25rem;
+  }
+  .prose-article strong {
+    color: var(--color-fg);
+  }
+  .prose-article p,
+  .prose-article ul,
+  .prose-article ol {
+    margin: 1rem 0;
+  }
+  .prose-article ul,
+  .prose-article ol {
+    padding-left: 1.4rem;
+  }
+  .prose-article ul {
+    list-style: disc;
+  }
+  .prose-article ol {
+    list-style: decimal;
+  }
+  .prose-article a {
+    color: var(--color-brand-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-article img {
+    border-radius: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .prose-article blockquote {
+    border-left: 3px solid var(--color-brand-500);
+    padding-left: 1rem;
+    color: var(--color-subtle);
+    margin: 1.5rem 0;
+  }
+  .prose-article code {
+    background: var(--color-surface);
+    border-radius: 0.4rem;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.9em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-eq,
+  .animate-float,
+  .animate-glow,
+  .animate-spin-slow {
+    animation: none;
+  }
+}
