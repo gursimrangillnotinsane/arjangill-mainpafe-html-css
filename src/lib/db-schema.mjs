@@ -147,6 +147,10 @@ export function schemaSql(schema) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
+    -- Which services a show/project belongs to (service slugs from src/lib/services.ts).
+    -- Drives "Recently done" on each service page.
+    ALTER TABLE ${schema}.web_shows ADD COLUMN IF NOT EXISTS service_slugs JSONB NOT NULL DEFAULT '[]';
+
     CREATE TABLE IF NOT EXISTS ${schema}.web_leads (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
@@ -163,6 +167,13 @@ export function schemaSql(schema) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS web_leads_created_idx ON ${schema}.web_leads (created_at DESC);
+
+    -- Small key/value store for values the app renews itself (e.g. the Instagram token).
+    CREATE TABLE IF NOT EXISTS ${schema}.web_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
   `;
 }
 
@@ -186,4 +197,5 @@ export const WEB_TABLES = [
   "web_artists",
   "web_shows",
   "web_leads",
+  "web_settings",
 ];

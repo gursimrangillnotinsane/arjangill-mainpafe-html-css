@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, description: "" },
   { id: "leads", label: "Enquiries", icon: Inbox, description: "People who asked for a call back." },
-  { id: "shows", label: "Shows", icon: CalendarDays, description: "Events you did the sound for." },
+  { id: "shows", label: "Shows & projects", icon: CalendarDays, description: "Shows, installs and builds. Tag each with services to list it on those service pages." },
   { id: "products", label: "Products", icon: Package, description: "Equipment for sale." },
   { id: "packages", label: "Packages", icon: PackagePlus, description: "Ready-made rental bundles." },
   { id: "artists", label: "Artists", icon: MicVocal, description: "Singers you have worked with." },

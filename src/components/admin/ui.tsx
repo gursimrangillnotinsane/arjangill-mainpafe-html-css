@@ -422,6 +422,36 @@ export function SafeImg({ src, alt = "", className }: { src: string; alt?: strin
   );
 }
 
+/**
+ * Shrinks large photos in the browser before upload: phone pictures are often
+ * 5+ MB, over Vercel's 4.5 MB request limit, and far bigger than the site needs.
+ * GIFs and small files are sent unchanged.
+ */
+async function prepareUpload(file: File): Promise<File> {
+  const MAX_SIDE = 2400;
+  if (file.type === "image/gif" || typeof createImageBitmap !== "function") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= 1.5 * 1024 * 1024) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export function ImageUploader({
   value,
   onChange,
@@ -444,7 +474,7 @@ export function ImageUploader({
     const results = await Promise.all(
       batch.map(async (file) => {
         const form = new FormData();
-        form.append("file", file);
+        form.append("file", await prepareUpload(file));
         try {
           const response = await fetch("/api/upload", { method: "POST", body: form });
           const data = (await response.json()) as { url?: string; error?: string };

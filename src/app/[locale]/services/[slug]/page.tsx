@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, PhoneCall } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, PhoneCall } from "lucide-react";
 import PageHero, { HERO_IMAGES } from "@/components/PageHero";
 import Icon from "@/components/Icon";
 import JsonLd from "@/components/JsonLd";
 import ListenButton from "@/components/ListenButton";
+import Reveal from "@/components/Reveal";
+import ShowCard from "@/components/ShowCard";
+import { listShows } from "@/lib/cms";
+import { serviceDetail } from "@/lib/service-details";
 import { alternatesFor, getDictionary, isLocale } from "@/lib/i18n";
 import { faqSchema, graph, serviceSchema } from "@/lib/schema";
 import { serviceBySlug, serviceFaq, serviceList, servicePages, serviceText } from "@/lib/services";
@@ -57,7 +61,10 @@ export default async function ServicePage({ params }: { params: Params }) {
   const short = serviceText(service.short, locale);
   const lead = serviceText(service.lead, locale);
   const includes = serviceList(service.includes, locale);
-  const faq = serviceFaq(service.faq, locale);
+  const detail = serviceDetail(service.slug, locale);
+  const faq = [...serviceFaq(service.faq, locale), ...(detail?.faq ?? [])];
+  const recent = await listShows({ publishedOnly: true, serviceSlug: service.slug, limit: 6 });
+  const others = servicePages.filter((entry) => entry.slug !== service.slug);
 
   return (
     <article>
@@ -104,6 +111,25 @@ export default async function ServicePage({ params }: { params: Params }) {
               />
             </div>
 
+            {detail ? (
+              <>
+                <h2 className="mt-12 font-display text-2xl font-bold text-fg">
+                  {t.serviceDetail.idealFor}
+                </h2>
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {detail.idealFor.map((item) => (
+                    <li
+                      key={item}
+                      className="flex gap-3 rounded-2xl bg-surface p-4 text-base leading-relaxed text-fg"
+                    >
+                      <Check className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+
             <h2 className="mt-12 font-display text-2xl font-bold text-fg">{t.packages.includes}</h2>
             <ul className="mt-5 space-y-3">
               {includes.map((item) => (
@@ -113,6 +139,30 @@ export default async function ServicePage({ params }: { params: Params }) {
                 </li>
               ))}
             </ul>
+
+            {detail ? (
+              <>
+                <h2 className="mt-12 font-display text-2xl font-bold text-fg">
+                  {t.serviceDetail.process}
+                </h2>
+                <ol className="mt-6 space-y-6">
+                  {detail.process.map((step, index) => (
+                    <li key={step.title} className="flex gap-4">
+                      <span
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-lg font-bold text-white"
+                        aria-hidden
+                      >
+                        {index + 1}
+                      </span>
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-fg">{step.title}</h3>
+                        <p className="mt-1 text-base leading-relaxed text-fg">{step.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
 
             <h2 className="mt-12 font-display text-2xl font-bold text-fg">{t.faq.title}</h2>
             <div className="mt-5 space-y-6">
@@ -138,7 +188,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                 {t.actions.callNow}
               </a>
               <Link href={`/${locale}#order`} className="btn btn-ghost mt-3 w-full">
-                {t.actions.callBack}
+                {t.serviceDetail.ask}
               </Link>
               <p className="mt-4 text-sm leading-relaxed text-subtle">{t.calculator.disclaimer}</p>
             </div>
@@ -146,6 +196,51 @@ export default async function ServicePage({ params }: { params: Params }) {
         </div>
       </div>
       </div>
+
+      {recent.length > 0 ? (
+        <section className="band-grey section" aria-labelledby="recent-heading">
+          <div className="container-x">
+            <h2 id="recent-heading" className="font-display text-3xl font-bold text-fg">
+              {t.serviceDetail.recent}
+            </h2>
+            <p className="mt-2 text-lg text-subtle">{t.serviceDetail.recentSubtitle}</p>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {recent.map((show, index) => (
+                <Reveal key={show.id} delay={(index % 3) * 60}>
+                  <ShowCard show={show} locale={locale} t={t} />
+                </Reveal>
+              ))}
+            </div>
+            <Link href={`/${locale}/shows`} className="link-more mt-8 inline-flex items-center gap-2">
+              {t.serviceDetail.allShows}
+              <ArrowRight className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="band-white section" aria-labelledby="others-heading">
+        <div className="container-x">
+          <h2 id="others-heading" className="font-display text-2xl font-bold text-fg">
+            {t.serviceDetail.others}
+          </h2>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {others.map((entry) => (
+              <li key={entry.slug}>
+                <Link
+                  href={`/${locale}/services/${entry.slug}`}
+                  className="card card-hover flex h-full items-center gap-3 p-4"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <Icon name={entry.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="font-semibold text-fg">{serviceText(entry.title, locale)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </article>
   );
 }

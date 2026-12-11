@@ -2,7 +2,10 @@ import "server-only";
 
 import { PRODUCT_CATEGORIES } from "@/lib/db";
 import { normalizePhoneInput } from "@/lib/phone";
+import { servicePages } from "@/lib/services";
 import type { ArtistEvent, GalleryCategory, LeadStatus, ProductCategory } from "@/lib/types";
+
+const SERVICE_SLUGS = new Set(servicePages.map((service) => service.slug));
 
 function asString(value: unknown, fallback = "") {
   return typeof value === "string" ? value : fallback;
@@ -288,6 +291,7 @@ export type ShowPayload = {
   videos: string[];
   artistIds: number[];
   productIds: number[];
+  serviceSlugs: string[];
   equipment: string;
   featured: boolean;
   published: boolean;
@@ -319,6 +323,9 @@ export function parseShowInput(body: unknown): ShowPayload | null {
       .filter((id): id is string => id !== null),
     artistIds: asNumberArray(data.artistIds),
     productIds: asNumberArray(data.productIds),
+    serviceSlugs: [...new Set(asStringArray(data.serviceSlugs))].filter((slug) =>
+      SERVICE_SLUGS.has(slug),
+    ),
     equipment: asString(data.equipment).trim(),
     featured: Boolean(data.featured),
     published: data.published !== false,

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/api";
 import { uploadDir } from "@/lib/uploads";
@@ -38,6 +39,17 @@ export async function POST(request: Request) {
 
   const extension = MIME_EXTENSION[file.type];
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`;
+  // Vercel's filesystem is read-only and not shared between requests, so use
+  // Vercel Blob there. Elsewhere (VPS, local dev) write to the upload directory.
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`uploads/${filename}`, file, {
+      access: "public",
+      contentType: file.type,
+      addRandomSuffix: false,
+    });
+    return NextResponse.json({ url: blob.url });
+  }
+
   const directory = uploadDir();
 
   await fs.mkdir(directory, { recursive: true });

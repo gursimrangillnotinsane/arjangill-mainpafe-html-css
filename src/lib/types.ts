@@ -143,6 +143,8 @@ export type Show = {
   videos: string[];
   artistIds: number[];
   productIds: number[];
+  /** Service slugs (live-sound, installation, ...) this job counts as a project for. */
+  serviceSlugs: string[];
   equipment: string;
   featured: boolean;
   published: boolean;

@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { servicePages } from "@/lib/services";
 import { areas } from "@/lib/site";
 import type { Artist, Product, Show } from "@/lib/types";
 
@@ -48,11 +49,17 @@ type ShowForm = {
   videosText: string;
   artistIds: number[];
   productIds: number[];
+  serviceSlugs: string[];
   equipment: string;
   featured: boolean;
   published: boolean;
   sortOrder: number;
 };
+
+const serviceOptions = servicePages.map((service) => ({
+  slug: service.slug,
+  name: service.title.en,
+}));
 
 const localized: LocalizedKeys<ShowForm>[] = [
   ["title", "titlePa", "titleHi"],
@@ -75,6 +82,7 @@ const emptyForm: ShowForm = {
   videosText: "",
   artistIds: [],
   productIds: [],
+  serviceSlugs: [],
   equipment: "",
   featured: false,
   published: true,
@@ -180,6 +188,7 @@ export default function ShowManager() {
       videosText: show.videos.map((id) => `https://youtu.be/${id}`).join("\n"),
       artistIds: show.artistIds,
       productIds: show.productIds,
+      serviceSlugs: show.serviceSlugs ?? [],
       equipment: show.equipment,
       featured: show.featured,
       published: show.published,
@@ -190,7 +199,7 @@ export default function ShowManager() {
 
   const submit = async (current: ShowForm) => {
     if (!current.title.trim()) {
-      toast.error("A show title is required.");
+      toast.error("A title is required.");
       return;
     }
     setSaving(true);
@@ -219,10 +228,10 @@ export default function ShowManager() {
       <Toolbar
         search={query}
         onSearch={setQuery}
-        placeholder="Search shows"
+        placeholder="Search shows and projects"
         action={
           <Button onClick={openCreate}>
-            <Plus /> New show
+            <Plus /> New show or project
           </Button>
         }
       >
@@ -242,16 +251,16 @@ export default function ShowManager() {
       ) : visible.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title={shows.length === 0 ? "No shows yet" : "Nothing matches"}
+          title={shows.length === 0 ? "No shows or projects yet" : "Nothing matches"}
           description={
             shows.length === 0
-              ? "Each show becomes its own page, proof for customers and an event in Google results."
+              ? "Each one becomes its own page. Tag it with services and it also appears under Recently done on those service pages."
               : "Try a different search or filter."
           }
           action={
             shows.length === 0 ? (
               <Button onClick={openCreate}>
-                <Plus /> Add a show
+                <Plus /> Add one
               </Button>
             ) : undefined
           }
@@ -270,6 +279,11 @@ export default function ShowManager() {
               badges={
                 <>
                   {show.featured ? <StatusBadge tone="blue">Featured</StatusBadge> : null}
+                  {show.serviceSlugs?.map((slug) => (
+                    <StatusBadge key={slug} tone="gray">
+                      {serviceOptions.find((option) => option.slug === slug)?.name ?? slug}
+                    </StatusBadge>
+                  ))}
                   <StatusBadge tone={show.published ? "green" : "amber"}>
                     {show.published ? "Published" : "Draft"}
                   </StatusBadge>
@@ -288,7 +302,7 @@ export default function ShowManager() {
       <EditorDialog
         open={open}
         onOpenChange={setOpen}
-        title={editing ? "Edit show" : "New show"}
+        title={editing ? "Edit show or project" : "New show or project"}
         footer={
           <EditorFooter
             form={form}
@@ -297,12 +311,12 @@ export default function ShowManager() {
             saving={saving}
             onCancel={() => setOpen(false)}
             onSave={submit}
-            saveLabel={editing ? "Save changes" : "Create show"}
+            saveLabel={editing ? "Save changes" : "Create"}
           />
         }
       >
         <div className="space-y-6">
-          <FieldGroup title="Show">
+          <FieldGroup title="Show or project">
             <LocalizedField
               label="Title"
               form={form}
@@ -358,6 +372,35 @@ export default function ShowManager() {
               keys={localized[1]}
               multiline
             />
+          </FieldGroup>
+
+          <FieldGroup title="Services">
+            <Field
+              label="Show this under"
+              hint="Tick every service this job used. It appears under Recently done on those service pages."
+            >
+              <div className="grid gap-1 rounded-lg border p-2 sm:grid-cols-2">
+                {serviceOptions.map((option) => (
+                  <label
+                    key={option.slug}
+                    className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                  >
+                    <Checkbox
+                      checked={form.serviceSlugs.includes(option.slug)}
+                      onCheckedChange={() =>
+                        setForm({
+                          ...form,
+                          serviceSlugs: form.serviceSlugs.includes(option.slug)
+                            ? form.serviceSlugs.filter((slug) => slug !== option.slug)
+                            : [...form.serviceSlugs, option.slug],
+                        })
+                      }
+                    />
+                    <span>{option.name}</span>
+                  </label>
+                ))}
+              </div>
+            </Field>
           </FieldGroup>
 
           <FieldGroup title="Photos and videos">

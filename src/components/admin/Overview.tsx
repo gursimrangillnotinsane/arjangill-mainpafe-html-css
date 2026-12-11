@@ -69,7 +69,7 @@ export default function Overview({
 
   const stats = [
     { label: "New enquiries", value: newLeads.length, icon: Inbox, tab: "leads" as const },
-    { label: "Shows", value: data?.shows.length ?? 0, icon: CalendarDays, tab: "shows" as const },
+    { label: "Shows & projects", value: data?.shows.length ?? 0, icon: CalendarDays, tab: "shows" as const },
     { label: "Products", value: data?.products.length ?? 0, icon: Package, tab: "products" as const },
     {
       label: "Artists",

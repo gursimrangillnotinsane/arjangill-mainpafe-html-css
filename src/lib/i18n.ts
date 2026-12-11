@@ -37,6 +37,7 @@ const en = {
     shows: "Shows",
     services: "Services",
     calculator: "Calculator",
+    allServices: "All services",
   },
   actions: {
     call: "Call",
@@ -96,6 +97,22 @@ const en = {
     title: "Moments from the stage",
     subtitle: "Live shows, our shop and the team behind the sound.",
     categories: { show: "Shows", shop: "Shop", us: "Us" },
+  },
+  serviceDetail: {
+    idealFor: "Who it is for",
+    process: "How it works",
+    recent: "Recently done",
+    recentSubtitle: "A few of our latest jobs for this service.",
+    allShows: "See all shows and projects",
+    others: "Other services",
+    ask: "Ask about this service",
+  },
+  instagram: {
+    eyebrow: "Instagram",
+    title: "Latest reels and shows",
+    subtitle: "Straight from our Instagram: recent shows, setups and behind the scenes.",
+    follow: "Follow us on Instagram",
+    watch: "Watch on Instagram",
   },
   services: {
     eyebrow: "Services",
@@ -467,6 +484,7 @@ const pa: DeepPartial<Dictionary> = {
     shows: "ਸ਼ੋਅ",
     services: "ਸੇਵਾਵਾਂ",
     calculator: "ਕੈਲਕੁਲੇਟਰ",
+    allServices: "ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ",
   },
   actions: {
     call: "ਕਾਲ ਕਰੋ",
@@ -522,6 +540,22 @@ const pa: DeepPartial<Dictionary> = {
     title: "ਸਟੇਜ ਦੇ ਪਲ",
     subtitle: "ਲਾਈਵ ਸ਼ੋਅ, ਸਾਡਾ ਸਟੋਰ ਅਤੇ ਸਾਊਂਡ ਦੀ ਟੀਮ।",
     categories: { show: "ਸ਼ੋਅ", shop: "ਸਟੋਰ", us: "ਅਸੀਂ" },
+  },
+  serviceDetail: {
+    idealFor: "ਇਹ ਕਿਸ ਲਈ ਹੈ",
+    process: "ਕੰਮ ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ",
+    recent: "ਹਾਲ ਹੀ ਵਿੱਚ ਕੀਤੇ ਕੰਮ",
+    recentSubtitle: "ਇਸ ਸੇਵਾ ਦੇ ਸਾਡੇ ਕੁਝ ਤਾਜ਼ਾ ਕੰਮ।",
+    allShows: "ਸਾਰੇ ਸ਼ੋਅ ਅਤੇ ਕੰਮ ਦੇਖੋ",
+    others: "ਹੋਰ ਸੇਵਾਵਾਂ",
+    ask: "ਇਸ ਸੇਵਾ ਬਾਰੇ ਪੁੱਛੋ",
+  },
+  instagram: {
+    eyebrow: "ਇੰਸਟਾਗ੍ਰਾਮ",
+    title: "ਤਾਜ਼ਾ ਰੀਲਾਂ ਅਤੇ ਸ਼ੋਅ",
+    subtitle: "ਸਿੱਧਾ ਸਾਡੇ ਇੰਸਟਾਗ੍ਰਾਮ ਤੋਂ: ਤਾਜ਼ਾ ਸ਼ੋਅ, ਸੈੱਟਅੱਪ ਅਤੇ ਪਿੱਛੇ ਦੀਆਂ ਝਲਕਾਂ।",
+    follow: "ਇੰਸਟਾਗ੍ਰਾਮ ਤੇ ਫਾਲੋ ਕਰੋ",
+    watch: "ਇੰਸਟਾਗ੍ਰਾਮ ਤੇ ਦੇਖੋ",
   },
   services: {
     eyebrow: "ਸੇਵਾਵਾਂ",
@@ -856,6 +890,7 @@ const hi: DeepPartial<Dictionary> = {
     shows: "शो",
     services: "सेवाएं",
     calculator: "कैलकुलेटर",
+    allServices: "सभी सेवाएं",
   },
   actions: {
     call: "कॉल करें",
@@ -911,6 +946,22 @@ const hi: DeepPartial<Dictionary> = {
     title: "स्टेज के पल",
     subtitle: "लाइव शो, हमारा स्टोर और साउंड की टीम।",
     categories: { show: "शो", shop: "स्टोर", us: "हम" },
+  },
+  serviceDetail: {
+    idealFor: "यह किसके लिए है",
+    process: "काम कैसे होता है",
+    recent: "हाल ही में किए काम",
+    recentSubtitle: "इस सेवा के हमारे कुछ ताज़ा काम।",
+    allShows: "सभी शो और काम देखें",
+    others: "अन्य सेवाएं",
+    ask: "इस सेवा के बारे में पूछें",
+  },
+  instagram: {
+    eyebrow: "इंस्टाग्राम",
+    title: "ताज़ा रील्स और शो",
+    subtitle: "सीधे हमारे इंस्टाग्राम से: ताज़ा शो, सेटअप और पर्दे के पीछे की झलकियाँ।",
+    follow: "इंस्टाग्राम पर फॉलो करें",
+    watch: "इंस्टाग्राम पर देखें",
   },
   services: {
     eyebrow: "सेवाएं",

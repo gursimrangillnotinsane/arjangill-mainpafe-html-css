@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageHero, { HERO_IMAGES } from "@/components/PageHero";
+import InstagramFeed from "@/components/sections/InstagramFeed";
 import JsonLd from "@/components/JsonLd";
 import ShowArchive from "@/components/ShowArchive";
 import { listShows } from "@/lib/cms";
@@ -63,6 +64,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
         </div>
       </div>
       </div>
+      <InstagramFeed t={t} />
     </>
   );
 }

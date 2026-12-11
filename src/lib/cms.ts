@@ -138,6 +138,7 @@ type ShowRow = {
   videos: unknown;
   artist_ids: unknown;
   product_ids: unknown;
+  service_slugs: unknown;
   equipment: string;
   featured: boolean;
   published: boolean;
@@ -350,6 +351,7 @@ function mapShow(row: ShowRow): Show {
     videos: parseStringArray(row.videos),
     artistIds: parseNumberArray(row.artist_ids),
     productIds: parseNumberArray(row.product_ids),
+    serviceSlugs: parseStringArray(row.service_slugs),
     equipment: row.equipment,
     featured: Boolean(row.featured),
     published: Boolean(row.published),
@@ -917,6 +919,7 @@ async function readShows(options?: {
   publishedOnly?: boolean;
   artistId?: number;
   areaSlug?: string;
+  serviceSlug?: string;
   limit?: number;
 }): Promise<Show[]> {
   const rows = await all<ShowRow>(`SELECT * FROM ${T.shows} ORDER BY sort_order ASC, id DESC`);
@@ -927,6 +930,9 @@ async function readShows(options?: {
     shows = shows.filter((show) => show.artistIds.includes(options.artistId as number));
   }
   if (options?.areaSlug) shows = shows.filter((show) => show.areaSlug === options.areaSlug);
+  if (options?.serviceSlug) {
+    shows = shows.filter((show) => show.serviceSlugs.includes(options.serviceSlug as string));
+  }
 
   shows = sortShows(shows);
   if (options?.limit) shows = shows.slice(0, options.limit);
@@ -974,6 +980,7 @@ export type ShowInput = {
   videos?: string[];
   artistIds?: number[];
   productIds?: number[];
+  serviceSlugs?: string[];
   equipment?: string;
   featured?: boolean;
   published?: boolean;
@@ -998,6 +1005,7 @@ function showParams(input: ShowInput, slug: string, sortOrder: number) {
     videos: JSON.stringify(input.videos ?? []),
     artistIds: JSON.stringify(input.artistIds ?? []),
     productIds: JSON.stringify(input.productIds ?? []),
+    serviceSlugs: JSON.stringify(input.serviceSlugs ?? []),
     equipment: input.equipment ?? "",
     featured: Boolean(input.featured),
     published: input.published !== false,
@@ -1011,11 +1019,11 @@ export async function createShow(input: ShowInput): Promise<Show> {
     `INSERT INTO ${T.shows}
       (title, title_pa, title_hi, slug, date, venue, city, area_slug, crowd_size,
        caption, caption_pa, caption_hi, photos, videos, artist_ids, product_ids,
-       equipment, featured, published, sort_order)
+       service_slugs, equipment, featured, published, sort_order)
      VALUES
       (@title, @titlePa, @titleHi, @slug, @date, @venue, @city, @areaSlug, @crowdSize,
        @caption, @captionPa, @captionHi, @photos, @videos, @artistIds, @productIds,
-       @equipment, @featured, @published, @sortOrder)
+       @serviceSlugs, @equipment, @featured, @published, @sortOrder)
      RETURNING id`,
     showParams(input, slug, input.sortOrder ?? 0),
   );
@@ -1032,7 +1040,7 @@ export async function updateShow(id: number, input: ShowInput): Promise<Show | n
       date = @date, venue = @venue, city = @city, area_slug = @areaSlug, crowd_size = @crowdSize,
       caption = @caption, caption_pa = @captionPa, caption_hi = @captionHi,
       photos = @photos, videos = @videos, artist_ids = @artistIds, product_ids = @productIds,
-      equipment = @equipment, featured = @featured, published = @published,
+      service_slugs = @serviceSlugs, equipment = @equipment, featured = @featured, published = @published,
       sort_order = @sortOrder, updated_at = now()
      WHERE id = @id`,
     { id, ...showParams(input, slug, input.sortOrder ?? existing.sortOrder) },
