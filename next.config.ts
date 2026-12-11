@@ -36,8 +36,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "https", hostname: "img.youtube.com" },
-      // Admin uploads when stored in Vercel Blob.
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
   // Old visiting-card links (already printed on QR codes) serve the new cards.

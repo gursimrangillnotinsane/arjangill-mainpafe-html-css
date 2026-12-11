@@ -168,6 +168,15 @@ export function schemaSql(schema) {
     );
     CREATE INDEX IF NOT EXISTS web_leads_created_idx ON ${schema}.web_leads (created_at DESC);
 
+    -- Images uploaded through the admin. Kept in the database so they survive
+    -- redeploys on hosts without a persistent disk (Vercel). Served at /uploads/<filename>.
+    CREATE TABLE IF NOT EXISTS ${schema}.web_uploads (
+      filename TEXT PRIMARY KEY,
+      content_type TEXT NOT NULL,
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
     -- Small key/value store for values the app renews itself (e.g. the Instagram token).
     CREATE TABLE IF NOT EXISTS ${schema}.web_settings (
       key TEXT PRIMARY KEY,
@@ -198,4 +207,5 @@ export const WEB_TABLES = [
   "web_shows",
   "web_leads",
   "web_settings",
+  "web_uploads",
 ];

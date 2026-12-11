@@ -8,10 +8,10 @@ import { T, get, run } from "@/lib/db";
  * Instagram API with Instagram Login (graph.instagram.com).
  *
  * Setup: create a long-lived access token for the Instagram professional
- * account and set INSTAGRAM_ACCESS_TOKEN. Tokens last 60 days; the daily cron
- * at /api/instagram/refresh renews it and keeps the newest one in web_settings,
- * so the env value only has to be set once. With no token the feed is empty and
- * the section hides itself.
+ * account and set INSTAGRAM_ACCESS_TOKEN. Tokens last 60 days, so whenever the
+ * feed is loaded and the stored token is over a week old, it is swapped for a
+ * fresh one and kept in web_settings. The env value only has to be set once.
+ * With no token the feed is empty and the section hides itself.
  */
 
 const GRAPH = "https://graph.instagram.com";
@@ -40,19 +40,35 @@ export function instagramConfigured() {
   return Boolean(process.env.INSTAGRAM_ACCESS_TOKEN);
 }
 
-async function storedToken(): Promise<string | null> {
+const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+
+async function storedToken(): Promise<{ value: string; updatedAt: number } | null> {
   try {
-    const row = await get<{ value: string }>(`SELECT value FROM ${T.settings} WHERE key = ?`, [
-      TOKEN_KEY,
-    ]);
-    return row?.value || null;
+    const row = await get<{ value: string; updated_at: string }>(
+      `SELECT value, updated_at FROM ${T.settings} WHERE key = ?`,
+      [TOKEN_KEY],
+    );
+    return row?.value ? { value: row.value, updatedAt: Date.parse(row.updated_at) } : null;
   } catch {
     return null;
   }
 }
 
 async function currentToken() {
-  return (await storedToken()) || process.env.INSTAGRAM_ACCESS_TOKEN || null;
+  return (await storedToken())?.value || process.env.INSTAGRAM_ACCESS_TOKEN || null;
+}
+
+/** Renews the token when it has not been renewed for a week. Never throws. */
+async function tokenForRequest() {
+  const stored = await storedToken();
+  const fresh = stored && Date.now() - stored.updatedAt < REFRESH_AFTER_MS;
+  if (fresh) return stored.value;
+  try {
+    return await refreshInstagramToken();
+  } catch (error) {
+    console.error("[instagram] token refresh failed:", error);
+    return stored?.value || process.env.INSTAGRAM_ACCESS_TOKEN || null;
+  }
 }
 
 type MediaResponse = {
@@ -70,7 +86,7 @@ type MediaResponse = {
 
 async function readFeed(limit: number): Promise<InstagramFeed> {
   if (!instagramConfigured()) return EMPTY;
-  const token = await currentToken();
+  const token = await tokenForRequest();
   if (!token) return EMPTY;
 
   try {
@@ -121,8 +137,8 @@ export const getInstagramFeed = unstable_cache(readFeed, ["instagram-feed"], {
   revalidate: 3600,
 });
 
-/** Swaps the token for a fresh 60-day one and stores it. */
-export async function refreshInstagramToken() {
+/** Swaps the token for a fresh 60-day one, stores it and returns it. */
+async function refreshInstagramToken(): Promise<string> {
   const token = await currentToken();
   if (!token) throw new Error("INSTAGRAM_ACCESS_TOKEN is not set.");
 
@@ -144,5 +160,5 @@ export async function refreshInstagramToken() {
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
     [TOKEN_KEY, body.access_token],
   );
-  return { expiresInDays: body.expires_in ? Math.round(body.expires_in / 86400) : null };
+  return body.access_token;
 }

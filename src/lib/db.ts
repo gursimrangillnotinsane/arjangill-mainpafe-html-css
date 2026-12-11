@@ -49,6 +49,7 @@ export const T = {
   shows: `${quoteIdent(SCHEMA)}.web_shows`,
   leads: `${quoteIdent(SCHEMA)}.web_leads`,
   settings: `${quoteIdent(SCHEMA)}.web_settings`,
+  uploads: `${quoteIdent(SCHEMA)}.web_uploads`,
 } as const;
 
 const globalForDb = globalThis as unknown as {
@@ -58,7 +59,7 @@ const globalForDb = globalThis as unknown as {
 };
 
 // Bump when db-schema.mjs changes so a running dev server re-applies it.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 function pool() {
   if (!globalForDb.__arjangillPool) {
